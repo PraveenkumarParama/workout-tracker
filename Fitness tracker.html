@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#16181d;--mu:#6b7280;--ac:#0f766e;--acx:#fff;--bd:#e2e5ea;--bar:#14b8a6;--bad:#b91c1c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#181b21;--tx:#eceef2;--mu:#98a0ad;--ac:#2dd4bf;--acx:#06201d;--bd:#2a2f38;--bar:#2dd4bf;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:transparent;color:var(--tx);padding:9px 13px;border-radius:999px;font-size:15px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.row{display:flex;gap:12px;margin-bottom:10px}
+.f{flex:1}
+.f label,.fld label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+.fld{margin-bottom:12px}
+.fld input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);padding:0 12px;font-size:16px}
+.step{display:flex;align-items:center;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.step button{width:44px;height:48px;border:0;background:transparent;color:var(--tx);font-size:22px}
+.step input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--tx);text-align:center;font-size:20px;font-weight:600;height:48px}
+.step input:focus{outline:none}
+.hint{font-size:13px;color:var(--mu);min-height:18px;margin-bottom:8px}
+.go{width:100%;height:50px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:17px;font-weight:700}
+.go:disabled{opacity:.5}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
+.item:first-of-type{border-top:0}
+.item b{font-weight:600}
+.item small{color:var(--mu);display:block;font-size:12px}
+.del{border:0;background:transparent;color:var(--mu);font-size:13px;padding:8px}
+.del.sure{color:var(--bad);font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pill{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:100%;background:var(--bar);border-radius:6px 6px 0 0;min-height:2px}
+.bv{font-size:11px;color:var(--mu);margin-bottom:2px}
+.bl{font-size:11px;color:var(--mu);margin-top:4px}
+.empty{color:var(--mu);font-size:14px;padding:4px 0}
+.ghost{width:100%;height:44px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;font-size:15px;margin-top:8px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px}
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+<main>
+
+<div class="view" id="v-setup">
+  <h1>Connect your server</h1>
+  <div class="sub">One-time setup. Paste the two values from your Supabase project (Project Settings → API).</div>
+  <div class="card">
+    <div class="fld"><label>Project URL</label><input id="s_url" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off"></div>
+    <div class="fld"><label>Publishable / anon key (never the secret or service_role key)</label><input id="s_key" placeholder="eyJ… or sb_publishable_…" autocapitalize="off" autocorrect="off"></div>
+    <div class="err" id="s_err"></div>
+    <button class="go" id="s_go">Save</button>
+  </div>
+</div>
+
+<div class="view" id="v-login">
+  <h1>Sign in</h1>
+  <div class="sub">Use the email and password you created in Supabase.</div>
+  <div class="card">
+    <div class="fld"><label>Email</label><input id="l_mail" type="email" autocapitalize="off" autocomplete="username"></div>
+    <div class="fld"><label>Password</label><input id="l_pass" type="password" autocomplete="current-password"></div>
+    <div class="err" id="l_err"></div>
+    <button class="go" id="l_go">Sign in</button>
+    <button class="ghost" id="l_reset">Change server details</button>
+  </div>
+</div>
+
+<div class="view" id="v-app">
+  <h1>Workout Log</h1>
+  <div class="sub" id="status">Loading…</div>
+
+  <section class="card">
+    <h2>Log a workout</h2>
+    <div class="chips" id="chips"></div>
+    <div class="row" id="fields"></div>
+    <div class="hint" id="hint"></div>
+    <button class="go" id="add">Add</button>
+  </section>
+
+  <section class="card">
+    <h2>Today</h2>
+    <div class="sum" id="tsum"></div>
+    <div id="today"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="ptitle">Last 7 days</h2>
+    <div class="bars" id="bars"></div>
+    <div class="hint" id="best" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>History</h2>
+    <div id="hist"></div>
+    <button class="ghost" id="exp">Export as CSV</button>
+    <button class="ghost" id="out">Sign out</button>
+  </section>
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const EX=[["Pushups","reps"],["Pull-ups","reps"],["Squats","reps"],["Lunges","reps"],["Heel raises","reps"],["Skipping rope","min"],["Walking","min"]];
+const CFG="wl.cfg", TABLE="workout_logs";
+let sb=null, cur=EX[0][0], entries=[], sure=null, vals={sets:3,reps:10,min:20};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const unitOf=ex=>(EX.find(e=>e[0]===ex)||[0,"reps"])[1];
+const label=e=>e.unit==="min"?e.total+" min":e.sets+" × "+e.reps+" = "+e.total;
+const show=v=>["setup","login","app"].forEach(n=>$("v-"+n).classList.toggle("on",n===v));
+const lastOf=ex=>entries.filter(e=>e.ex===ex).sort((a,b)=>b.ts-a.ts)[0];
+
+function pickDefaults(){const l=lastOf(cur);if(l){if(l.unit==="min")vals.min=l.reps;else{vals.sets=l.sets;vals.reps=l.reps}}}
+function stepper(k,lab){return '<div class="f"><label>'+lab+'</label><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="less">−</button><input id="in_'+k+'" type="number" inputmode="numeric" min="1" value="'+vals[k]+'"><button data-k="'+k+'" data-d="1" aria-label="more">+</button></div></div>'}
+function drawForm(){
+  $("chips").innerHTML=EX.map(e=>'<button class="chip'+(e[0]===cur?" on":"")+'" data-ex="'+esc(e[0])+'">'+esc(e[0])+'</button>').join("");
+  $("fields").innerHTML=unitOf(cur)==="min"?stepper("min","Minutes"):stepper("sets","Sets")+stepper("reps","Reps per set");
+  const l=lastOf(cur);$("hint").textContent=l?"Last time: "+label(l):"First time logging this one.";
+}
+function itemHtml(e,showDate){
+  const when=showDate?new Date(e.ts).toLocaleDateString(undefined,{day:"numeric",month:"short"})+", ":"";
+  const t=new Date(e.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  return '<div class="item"><div><b>'+esc(e.ex)+'</b><small>'+when+t+'</small></div><div>'+label(e)+' <button class="del'+(sure===e.id?" sure":"")+'" data-del="'+esc(e.id)+'">'+(sure===e.id?"Sure?":"Delete")+'</button></div></div>';
+}
+function render(){
+  drawForm();
+  const today=dstr(Date.now());
+  const te=entries.filter(e=>dstr(e.ts)===today).sort((a,b)=>b.ts-a.ts), tot={};
+  te.forEach(e=>{tot[e.ex]=(tot[e.ex]||0)+e.total});
+  $("tsum").innerHTML=Object.keys(tot).map(k=>'<span class="pill">'+esc(k)+': <b>'+tot[k]+(unitOf(k)==="min"?" min":"")+'</b></span>').join("");
+  $("today").innerHTML=te.length?te.map(e=>itemHtml(e)).join(""):'<div class="empty">Nothing logged yet today.</div>';
+  $("ptitle").textContent=cur+" · last 7 days";
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const sums=days.map(d=>entries.filter(e=>e.ex===cur&&dstr(e.ts)===dstr(d)).reduce((a,e)=>a+e.total,0));
+  const max=Math.max(1,...sums);
+  $("bars").innerHTML=days.map((d,i)=>'<div class="bc"><div class="bv">'+(sums[i]||"")+'</div><div class="bar" style="height:'+Math.round(sums[i]/max*85)+'%"></div><div class="bl">'+d.toLocaleDateString(undefined,{weekday:"short"})+'</div></div>').join("");
+  const wk=sums.reduce((a,b)=>a+b,0);
+  $("best").textContent=wk?"7-day total: "+wk+(unitOf(cur)==="min"?" min":" reps")+" · best day: "+max:"No entries for this exercise in the last 7 days.";
+  const h=entries.slice().sort((a,b)=>b.ts-a.ts).slice(0,30);
+  $("hist").innerHTML=h.length?h.map(e=>itemHtml(e,true)).join(""):'<div class="empty">Your history will appear here.</div>';
+}
+
+async function load(){
+  const {data,error}=await sb.from(TABLE).select("*").order("ts",{ascending:false}).limit(2000);
+  if(error){$("status").textContent="Could not load: "+error.message;return false}
+  entries=data.map(r=>({id:r.id,ex:r.ex,unit:r.unit,sets:r.sets,reps:r.reps,total:r.total,ts:Number(r.ts)}));
+  $("status").textContent="Saved to your private server";
+  return true;
+}
+async function startApp(){show("app");await load();pickDefaults();render()}
+
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.ex){cur=t.dataset.ex;pickDefaults();sure=null;render();return}
+  if(t.dataset.k){const k=t.dataset.k,i=$("in_"+k);vals[k]=Math.max(1,(parseInt(i.value)||0)+parseInt(t.dataset.d));i.value=vals[k];return}
+  if(t.dataset.del){
+    if(sure===t.dataset.del){
+      const id=sure;sure=null;
+      const {error}=await sb.from(TABLE).delete().eq("id",id);
+      if(error)$("status").textContent="Could not delete: "+error.message;else await load();
+      render();
+    }else{sure=t.dataset.del;render()}
+    return;
+  }
+  switch(t.id){
+    case "add":{
+      const isMin=unitOf(cur)==="min",g=k=>Math.max(1,parseInt($("in_"+k).value)||1);
+      let e;
+      if(isMin){vals.min=g("min");e={ex:cur,unit:"min",sets:1,reps:vals.min,total:vals.min,ts:Date.now()}}
+      else{vals.sets=g("sets");vals.reps=g("reps");e={ex:cur,unit:"reps",sets:vals.sets,reps:vals.reps,total:vals.sets*vals.reps,ts:Date.now()}}
+      t.disabled=true;
+      const {error}=await sb.from(TABLE).insert(e);
+      t.disabled=false;
+      if(error){$("status").textContent="Could not save (check your internet): "+error.message;return}
+      await load();render();break;
+    }
+    case "exp":{
+      const rows=[["date","time","exercise","sets","reps_or_minutes","total"]].concat(entries.slice().sort((a,b)=>a.ts-b.ts).map(e=>[dstr(e.ts),new Date(e.ts).toTimeString().slice(0,5),e.ex,e.sets,e.reps,e.total]));
+      const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+      try{
+        const f=new File([csv],"workout-log.csv",{type:"text/csv"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});break}
+        await navigator.clipboard.writeText(csv);$("status").textContent="CSV copied to your clipboard";
+      }catch(err){}
+      break;
+    }
+    case "out":await sb.auth.signOut();show("login");break;
+    case "s_go":{
+      const url=$("s_url").value.trim().replace(/\/+$/,""),key=$("s_key").value.trim();
+      if(!/^https:\/\/.+/.test(url)||key.length<20){$("s_err").textContent="Please paste a valid URL and key.";return}
+      localStorage.setItem(CFG,JSON.stringify({url,key}));boot();break;
+    }
+    case "l_go":{
+      $("l_err").textContent="";t.disabled=true;
+      const {error}=await sb.auth.signInWithPassword({email:$("l_mail").value.trim(),password:$("l_pass").value});
+      t.disabled=false;
+      if(error){$("l_err").textContent=error.message;return}
+      startApp();break;
+    }
+    case "l_reset":localStorage.removeItem(CFG);show("setup");break;
+  }
+});
+document.addEventListener("input",ev=>{const i=ev.target;if(i.id&&i.id.startsWith("in_")){const v=parseInt(i.value);if(v>0)vals[i.id.slice(3)]=v}});
+
+async function boot(){
+  let c=null;try{c=JSON.parse(localStorage.getItem(CFG)||"null")}catch(e){}
+  if(!c){show("setup");return}
+  sb=supabase.createClient(c.url,c.key);
+  const {data}=await sb.auth.getSession();
+  if(!data.session){show("login");return}
+  startApp();
+}
+boot();
+</script>
+</body>
+</html>
