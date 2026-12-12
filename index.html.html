@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#16181d;--mu:#6b7280;--ac:#0f766e;--acx:#fff;--bd:#e2e5ea;--bar:#14b8a6;--bad:#b91c1c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#181b21;--tx:#eceef2;--mu:#98a0ad;--ac:#2dd4bf;--acx:#06201d;--bd:#2a2f38;--bar:#2dd4bf;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:transparent;color:var(--tx);padding:9px 13px;border-radius:999px;font-size:15px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.row{display:flex;gap:12px;margin-bottom:10px}
+.f{flex:1}
+.f label,.fld label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+.fld{margin-bottom:12px}
+.fld input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);padding:0 12px;font-size:16px}
+.step{display:flex;align-items:center;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.step button{width:44px;height:48px;border:0;background:transparent;color:var(--tx);font-size:22px}
+.step input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--tx);text-align:center;font-size:20px;font-weight:600;height:48px}
+.step input:focus{outline:none}
+.hint{font-size:13px;color:var(--mu);min-height:18px;margin-bottom:8px}
+.go{width:100%;height:50px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:17px;font-weight:700}
+.go:disabled{opacity:.5}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
+.item:first-of-type{border-top:0}
+.item b{font-weight:600}
+.item small{color:var(--mu);display:block;font-size:12px}
+.del{border:0;background:transparent;color:var(--mu);font-size:13px;padding:8px}
+.del.sure{color:var(--bad);font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pill{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:100%;background:var(--bar);border-radius:6px 6px 0 0;min-height:2px}
+.bv{font-size:11px;color:var(--mu);margin-bottom:2px}
+.bl{font-size:11px;color:var(--mu);margin-top:4px}
+.empty{color:var(--mu);font-size:14px;padding:4px 0}
+.ghost{width:100%;height:44px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;font-size:15px;margin-top:8px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px}
+.dbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.dbar button{width:44px;height:46px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;font-size:20px}.dbar input{flex:1;min-width:0;height:46px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);padding:0 10px;font-size:16px;text-align:center}
+.seg{display:flex;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:2px;margin-bottom:12px}.seg button{flex:1;border:0;background:transparent;color:var(--mu);height:34px;border-radius:8px;font-size:14px;font-weight:600}.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sel{width:100%;height:44px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);padding:0 10px;font-size:16px;margin-bottom:12px}
+.big{font-size:34px;font-weight:700;line-height:1.1}.big small{font-size:16px;color:var(--mu);font-weight:600}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
+#tbars{height:160px}.bars.dense{gap:2px}.bl{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--mu)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}.tbl th{font-size:11px;color:var(--mu);font-weight:600;text-align:right;padding-bottom:4px}.tbl td{padding:7px 0;border-top:1px solid var(--bd);text-align:right}.tbl td:first-child,.tbl th:first-child{text-align:left}
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+<main>
+
+<div class="view" id="v-setup">
+  <h1>Connect your server</h1>
+  <div class="sub">One-time setup. Paste the two values from your Supabase project (Project Settings → API).</div>
+  <div class="card">
+    <div class="fld"><label>Project URL</label><input id="s_url" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off"></div>
+    <div class="fld"><label>Publishable / anon key (never the secret or service_role key)</label><input id="s_key" placeholder="eyJ… or sb_publishable_…" autocapitalize="off" autocorrect="off"></div>
+    <div class="err" id="s_err"></div>
+    <button class="go" id="s_go">Save</button>
+  </div>
+</div>
+
+<div class="view" id="v-login">
+  <h1>Sign in</h1>
+  <div class="sub">Use the email and password you created in Supabase.</div>
+  <div class="card">
+    <div class="fld"><label>Email</label><input id="l_mail" type="email" autocapitalize="off" autocomplete="username"></div>
+    <div class="fld"><label>Password</label><input id="l_pass" type="password" autocomplete="current-password"></div>
+    <div class="err" id="l_err"></div>
+    <button class="go" id="l_go">Sign in</button>
+    <button class="ghost" id="l_reset">Change server details</button>
+  </div>
+</div>
+
+<div class="view" id="v-app">
+  <h1>Workout Log</h1>
+  <div class="sub" id="status">Loading…</div>
+
+  <section class="card">
+    <h2>Log a workout</h2>
+    <div class="dbar"><button id="dprev" aria-label="previous day">‹</button><input id="dpick" type="date"><button id="dnext" aria-label="next day">›</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="row" id="fields"></div>
+    <div class="hint" id="hint"></div>
+    <button class="go" id="add">Add</button>
+    <button class="ghost" id="cancel" hidden>Cancel edit</button>
+  </section>
+
+  <section class="card">
+    <h2 id="dtitle">Today</h2>
+    <div class="sum" id="tsum"></div>
+    <div id="today"></div>
+  </section>
+
+  <section class="card">
+    <h2>Trends</h2>
+    <select class="sel" id="tex"></select>
+    <div class="seg"><button id="r_W">W</button><button id="r_M">M</button><button id="r_6M">6M</button><button id="r_Y">Y</button></div>
+    <div class="big" id="tbig"></div>
+    <div class="nav"><button class="del" id="tprev">‹ Earlier</button><span class="hint" id="trange" style="margin:0"></span><button class="del" id="tnext">Later ›</button></div>
+    <div class="bars" id="tbars"></div>
+    <div class="stats" id="tstats"></div>
+    <table class="tbl" id="tbl"></table>
+  </section>
+
+  <section class="card">
+    <h2>History</h2>
+    <div id="hist"></div>
+    <button class="ghost" id="exp">Export as CSV</button>
+    <button class="ghost" id="out">Sign out</button>
+  </section>
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const EX=[["Pushups","reps"],["Pull-ups","reps"],["Squats","reps"],["Lunges","reps"],["Heel raises","reps"],["Skipping rope","min"],["Walking","min"]];
+const CFG="wl.cfg", TABLE="workout_logs";
+let sb=null, cur=EX[0][0], entries=[], sure=null, vals={sets:3,reps:10,min:20};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const unitOf=ex=>(EX.find(e=>e[0]===ex)||[0,"reps"])[1];
+const label=e=>e.unit==="min"?e.total+" min":e.sets+" × "+e.reps+" = "+e.total;
+const show=v=>["setup","login","app"].forEach(n=>$("v-"+n).classList.toggle("on",n===v));
+let day=dstr(Date.now()), editing=null;
+function tsFor(d,base){const [y,m,dd]=d.split('-').map(Number);const b=new Date(base||Date.now());return new Date(y,m-1,dd,b.getHours(),b.getMinutes(),b.getSeconds()).getTime()}
+function shift(n){const [y,m,d]=day.split('-').map(Number);day=dstr(new Date(y,m-1,d+n).getTime())}
+const lastOf=ex=>entries.filter(e=>e.ex===ex).sort((a,b)=>b.ts-a.ts)[0];
+
+function pickDefaults(){const l=lastOf(cur);if(l){if(l.unit==="min")vals.min=l.reps;else{vals.sets=l.sets;vals.reps=l.reps}}}
+function stepper(k,lab){return '<div class="f"><label>'+lab+'</label><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="less">−</button><input id="in_'+k+'" type="number" inputmode="numeric" min="1" value="'+vals[k]+'"><button data-k="'+k+'" data-d="1" aria-label="more">+</button></div></div>'}
+function drawForm(){
+  $("chips").innerHTML=EX.map(e=>'<button class="chip'+(e[0]===cur?" on":"")+'" data-ex="'+esc(e[0])+'">'+esc(e[0])+'</button>').join("");
+  $("fields").innerHTML=unitOf(cur)==="min"?stepper("min","Minutes"):stepper("sets","Sets")+stepper("reps","Reps per set");
+  const l=lastOf(cur);$("hint").textContent=l?"Last time: "+label(l):"First time logging this one.";
+}
+function itemHtml(e,showDate){
+  const when=showDate?new Date(e.ts).toLocaleDateString(undefined,{day:"numeric",month:"short"})+", ":"";
+  const t=new Date(e.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  return '<div class="item"><div><b>'+esc(e.ex)+'</b><small>'+when+t+'</small></div><div>'+label(e)+' <button class="del" data-edit="'+esc(e.id)+'">Edit</button><button class="del'+(sure===e.id?" sure":"")+'" data-del="'+esc(e.id)+'">'+(sure===e.id?"Sure?":"Delete")+'</button></div></div>';
+}
+function render(){
+  drawForm();
+  const today=dstr(Date.now());
+  $("dpick").value=day;
+  $("dtitle").textContent=day===today?"Today":new Date(day+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"});
+  $("add").textContent=editing?"Save changes":"Add";$("cancel").hidden=!editing;
+  const te=entries.filter(e=>dstr(e.ts)===day).sort((a,b)=>b.ts-a.ts), tot={};
+  te.forEach(e=>{tot[e.ex]=(tot[e.ex]||0)+e.total});
+  $("tsum").innerHTML=Object.keys(tot).map(k=>'<span class="pill">'+esc(k)+': <b>'+tot[k]+(unitOf(k)==="min"?" min":"")+'</b></span>').join("");
+  $("today").innerHTML=te.length?te.map(e=>itemHtml(e)).join(""):'<div class="empty">Nothing logged for this day.</div>';
+  renderTrends();
+  const h=entries.slice().sort((a,b)=>b.ts-a.ts).slice(0,30);
+  $("hist").innerHTML=h.length?h.map(e=>itemHtml(e,true)).join(""):'<div class="empty">Your history will appear here.</div>';
+}
+
+async function load(){
+  const {data,error}=await sb.from(TABLE).select("*").order("ts",{ascending:false}).limit(2000);
+  if(error){$("status").textContent="Could not load: "+error.message;return false}
+  entries=data.map(r=>({id:r.id,ex:r.ex,unit:r.unit,sets:r.sets,reps:r.reps,total:r.total,ts:Number(r.ts)}));
+  $("status").textContent="Saved to your private server";
+  return true;
+}
+async function startApp(){show("app");await load();pickDefaults();render()}
+
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.ex){cur=t.dataset.ex;pickDefaults();sure=null;render();return}
+  if(t.dataset.k){const k=t.dataset.k,i=$("in_"+k);vals[k]=Math.max(1,(parseInt(i.value)||0)+parseInt(t.dataset.d));i.value=vals[k];return}
+  if(t.dataset.edit){
+    const e=entries.find(x=>x.id===t.dataset.edit);
+    if(e){editing=e.id;cur=e.ex;day=dstr(e.ts);if(e.unit==="min")vals.min=e.reps;else{vals.sets=e.sets;vals.reps=e.reps}sure=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+    return;
+  }
+  if(t.dataset.del){
+    if(sure===t.dataset.del){
+      const id=sure;sure=null;
+      const {error}=await sb.from(TABLE).delete().eq("id",id);
+      if(error)$("status").textContent="Could not delete: "+error.message;else await load();
+      render();
+    }else{sure=t.dataset.del;render()}
+    return;
+  }
+  if(t.id&&t.id.startsWith("r_")){range=t.id.slice(2);off=0;renderTrends();return}
+  switch(t.id){
+    case "add":{
+      const isMin=unitOf(cur)==="min",g=k=>Math.max(1,parseInt($("in_"+k).value)||1);
+      let e;
+      if(isMin){vals.min=g("min");e={ex:cur,unit:"min",sets:1,reps:vals.min,total:vals.min,ts:Date.now()}}
+      else{vals.sets=g("sets");vals.reps=g("reps");e={ex:cur,unit:"reps",sets:vals.sets,reps:vals.reps,total:vals.sets*vals.reps,ts:Date.now()}}
+      const orig=editing?entries.find(x=>x.id===editing):null;
+      e.ts=tsFor(day,orig?orig.ts:undefined);
+      t.disabled=true;
+      const q=editing?await sb.from(TABLE).update(e).eq("id",editing):await sb.from(TABLE).insert(e);
+      t.disabled=false;
+      if(q.error){$("status").textContent="Could not save (check your internet): "+q.error.message;return}
+      editing=null;
+      await load();render();break;
+    }
+    case "exp":{
+      const rows=[["date","time","exercise","sets","reps_or_minutes","total"]].concat(entries.slice().sort((a,b)=>a.ts-b.ts).map(e=>[dstr(e.ts),new Date(e.ts).toTimeString().slice(0,5),e.ex,e.sets,e.reps,e.total]));
+      const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+      try{
+        const f=new File([csv],"workout-log.csv",{type:"text/csv"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});break}
+        await navigator.clipboard.writeText(csv);$("status").textContent="CSV copied to your clipboard";
+      }catch(err){}
+      break;
+    }
+    case "dprev":shift(-1);editing=null;render();break;
+    case "dnext":shift(1);editing=null;render();break;
+    case "cancel":editing=null;render();break;
+    case "tprev":off--;renderTrends();break;
+    case "tnext":if(off<0)off++;renderTrends();break;
+    case "out":await sb.auth.signOut();show("login");break;
+    case "s_go":{
+      const url=$("s_url").value.trim().replace(/\/+$/,""),key=$("s_key").value.trim();
+      if(!/^https:\/\/.+/.test(url)||key.length<20){$("s_err").textContent="Please paste a valid URL and key.";return}
+      localStorage.setItem(CFG,JSON.stringify({url,key}));boot();break;
+    }
+    case "l_go":{
+      $("l_err").textContent="";t.disabled=true;
+      const {error}=await sb.auth.signInWithPassword({email:$("l_mail").value.trim(),password:$("l_pass").value});
+      t.disabled=false;
+      if(error){$("l_err").textContent=error.message;return}
+      startApp();break;
+    }
+    case "l_reset":localStorage.removeItem(CFG);show("setup");break;
+  }
+});
+document.addEventListener("input",ev=>{const i=ev.target;if(i.id&&i.id.startsWith("in_")){const v=parseInt(i.value);if(v>0)vals[i.id.slice(3)]=v}});
+
+let range="W", off=0, tex=EX[0][0];
+const DAY=86400000;
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fmt=(d,o)=>d.toLocaleDateString(undefined,o);
+const sumRange=(ex,a,b)=>entries.reduce((s,e)=>e.ex===ex&&e.ts>=a&&e.ts<b?s+e.total:s,0);
+function build(){
+  const t0=sod(new Date()),y=t0.getFullYear(),m=t0.getMonth(),dw=(t0.getDay()+6)%7;
+  const B=[];let title="",best="day";
+  if(range==="W"){
+    const s=new Date(y,m,t0.getDate()-dw+off*7);
+    for(let i=0;i<7;i++){const a=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i),b=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i+1);B.push({a:+a,b:+b,l:fmt(a,{weekday:"short"}).slice(0,3),v:1})}
+    title=fmt(s,{day:"numeric",month:"short"})+" – "+fmt(new Date(B[6].a),{day:"numeric",month:"short",year:"numeric"});
+  }else if(range==="M"){
+    const f=new Date(y,m+off,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+    for(let i=1;i<=n;i++){const a=new Date(f.getFullYear(),f.getMonth(),i),b=new Date(f.getFullYear(),f.getMonth(),i+1);B.push({a:+a,b:+b,l:(i===1||i%5===0)?String(i):"",v:0})}
+    title=fmt(f,{month:"long",year:"numeric"});
+  }else if(range==="6M"){
+    for(let i=26;i>=1;i--){const a=new Date(y,m,t0.getDate()-dw+7+off*182-i*7),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7);B.push({a:+a,b:+b,l:a.getDate()<=7?fmt(a,{month:"short"}):"",v:0})}
+    title=fmt(new Date(B[0].a),{month:"short",year:"numeric"})+" – "+fmt(new Date(B[25].b-DAY),{month:"short",year:"numeric"});best="week";
+  }else{
+    const yr=y+off;
+    for(let i=0;i<12;i++){const a=new Date(yr,i,1),b=new Date(yr,i+1,1);B.push({a:+a,b:+b,l:fmt(a,{month:"short"}).slice(0,1),v:1})}
+    title=String(yr);best="month";
+  }
+  return {B,title,best};
+}
+function renderTrends(){
+  if(!$("tex").options.length)$("tex").innerHTML=EX.map(e=>'<option>'+esc(e[0])+'</option>').join("");
+  $("tex").value=tex;
+  ["W","M","6M","Y"].forEach(r=>$("r_"+r).classList.toggle("on",r===range));
+  const {B,title,best}=build(),mn=unitOf(tex)==="min",u=mn?" min":"";
+  const v=B.map(x=>sumRange(tex,x.a,x.b)),total=v.reduce((a,b)=>a+b,0),mx=Math.max(1,...v);
+  const start=B[0].a,last=B[B.length-1].b,end=Math.min(last,+sod(new Date())+DAY);
+  const days=Math.max(0,Math.round((end-start)/DAY));
+  const act=new Set(entries.filter(e=>e.ex===tex&&e.ts>=start&&e.ts<last).map(e=>dstr(e.ts))).size;
+  $("tbig").innerHTML=total+'<small>'+(mn?" min":" reps")+'</small>';
+  $("trange").textContent=title;
+  $("tnext").style.visibility=off<0?"visible":"hidden";
+  $("tbars").className="bars"+(B.length>14?" dense":"");
+  $("tbars").innerHTML=B.map((x,i)=>'<div class="bc">'+(x.v&&v[i]?'<div class="bv">'+v[i]+'</div>':'')+'<div class="bar" style="height:'+Math.round(v[i]/mx*85)+'%"></div><div class="bl">'+x.l+'</div></div>').join("");
+  $("tstats").innerHTML=[["Daily average",days?Math.round(total/days)+u:"–"],["Best "+best,Math.max(0,...v)+u],["Active days",act]].map(a=>'<div class="stat"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join("");
+  const t0=sod(new Date()),ne=+t0+DAY,wS=+new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-(t0.getDay()+6)%7),mS=+new Date(t0.getFullYear(),t0.getMonth(),1),yS=+new Date(t0.getFullYear(),0,1);
+  $("tbl").innerHTML='<tr><th></th><th>Week</th><th>Month</th><th>Year</th></tr>'+EX.map(([n,un])=>{const sfx=un==="min"?" min":"";return '<tr><td>'+esc(n)+'</td><td>'+sumRange(n,wS,ne)+sfx+'</td><td>'+sumRange(n,mS,ne)+sfx+'</td><td>'+sumRange(n,yS,ne)+sfx+'</td></tr>'}).join("");
+}
+
+document.addEventListener("change",ev=>{if(ev.target.id==="tex"){tex=ev.target.value;renderTrends();return}if(ev.target.id==="dpick"){day=ev.target.value||dstr(Date.now());editing=null;render()}});
+
+async function boot(){
+  let c=null;try{c=JSON.parse(localStorage.getItem(CFG)||"null")}catch(e){}
+  if(!c){show("setup");return}
+  sb=supabase.createClient(c.url,c.key);
+  const {data}=await sb.auth.getSession();
+  if(!data.session){show("login");return}
+  startApp();
+}
+boot();
+</script>
+</body>
+</html>
